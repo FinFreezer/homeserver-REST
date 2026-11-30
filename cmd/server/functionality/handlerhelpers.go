@@ -32,7 +32,9 @@ type FileNode struct {
 type FileGroup map[string][]os.DirEntry
 
 func buildFileTree(fromPath string, dirOnly bool, depth int, logger *slog.Logger, root *os.Root) (FileNode, error) {
-	itemList, err := os.ReadDir(fromPath)
+	logger.Debug(fmt.Sprintf("Building filetree from path %s", fromPath))
+	fullPath, err := filepath.Abs(filepath.Join(root.Name(), fromPath))
+	itemList, err := os.ReadDir(fullPath)
 	if err != nil {
 		return FileNode{}, err
 	}
@@ -510,6 +512,10 @@ func doubleSort(files []os.DirEntry, logger *slog.Logger) []os.DirEntry {
 }
 
 func streamZipImages(archivePath string, w http.ResponseWriter, requestedPage int, logger *slog.Logger) (error, string) {
+	logger.Debug("streaming zip images", slog.String("component", "streamzipimages"),
+		slog.Group("variables",
+			slog.String("path", fmt.Sprintf("%s", archivePath)),
+		))
 	cache := []*zip.File{}
 	contentType := ""
 	reader, err := zip.OpenReader(archivePath)
@@ -734,4 +740,17 @@ func calcLengthAdjustment(original string, part string, fullPart string) float64
 	partLengthFactor := float64(len(part)) / float64(len(fullPart))
 	adjustmentFactor := (float64(len(part)) / float64(len(comparisonSlice))) * partLengthFactor
 	return adjustmentFactor
+}
+
+func (a *ApiConfig) getRootPath(targetPath string) (string, error) {
+	projectPath, err := filepath.Abs(a.CurrentRoot)
+	if err != nil {
+		return "", err
+	}
+	targetPath, err = filepath.Abs(targetPath)
+	if err != nil {
+		return "", err
+	}
+	relPath, err := filepath.Rel(projectPath, targetPath)
+	return relPath, nil
 }

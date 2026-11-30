@@ -476,6 +476,15 @@ func (a *ApiConfig) ListContents(w http.ResponseWriter, r *http.Request) {
 	a.Logger.Debug(fmt.Sprintf("received a request to list contents at %s + %s with dirOnly value of %v and depth of %d",
 		a.CurrentRoot, r.PathValue("path"), dirOnly, listDepthInt))
 	//fi, err := os.Stat(fullPath)
+	fullPath, err = a.getRootPath(fullPath)
+	if err != nil {
+		a.Logger.Error("error forming path within accepted bounds",
+			slog.String("component", "listcontents"),
+			slog.Group("variables", slog.String("path", fullPath)),
+			slog.String("error", fmt.Sprintf("%+v", err)))
+		respondWithError(w, 400, "Issue finding directory", err, a.Logger)
+		return
+	}
 	fi, err := a.RootFileHandler.Stat(fullPath)
 	if err != nil || !fi.IsDir() {
 		a.Logger.Error("unable to read directory",
@@ -520,6 +529,14 @@ func (a *ApiConfig) StreamVideo(w http.ResponseWriter, r *http.Request) {
 	a.Logger.Debug(fmt.Sprintf("received a request to stream path %s", fullPath),
 		slog.String("component", "streamvideo"))
 	//fi, err := os.Stat(fullPath)
+	fullPath, err := a.getRootPath(fullPath)
+	if err != nil {
+		a.Logger.Error("error building boundary acceptable path to file",
+			slog.String("component", "streamvideo"),
+			slog.String("error", fmt.Sprintf("%+v", err)))
+		respondWithError(w, 400, "Issue finding directory", err, a.Logger)
+		return
+	}
 	fi, err := a.RootFileHandler.Stat(fullPath)
 	if err != nil {
 		dir := filepath.Dir(fullPath)
@@ -725,6 +742,14 @@ func (a *ApiConfig) StreamArchive(w http.ResponseWriter, r *http.Request) {
 	a.Logger.Debug(fmt.Sprintf("received a request to stream image archive at %s.\n", fullPath),
 		slog.String("component", "streamarchive"))
 	//fi, err := os.Stat(fullPath)
+	fullPath, err = a.getRootPath(fullPath)
+	if err != nil {
+		a.Logger.Error("error reading file",
+			slog.String("component", "streamarchive"),
+			slog.String("error", fmt.Sprintf("%+v", err)))
+		respondWithError(w, 400, "Issue building boundary acceptable path to file", err, a.Logger)
+		return
+	}
 	fi, err := a.RootFileHandler.Stat(fullPath)
 	if err != nil {
 		a.Logger.Error("error reading file",
@@ -743,7 +768,7 @@ func (a *ApiConfig) StreamArchive(w http.ResponseWriter, r *http.Request) {
 				a.Logger.Error("error finding matching files",
 					slog.String("component", "streamarchive"),
 					slog.String("error", fmt.Sprintf("%+v", err)))
-				respondWithError(w, 400, "Couldn't reach file or directory.\n", err, a.Logger)
+				respondWithError(w, 400, "Couldn't reach file or directory.", err, a.Logger)
 				return
 			}
 			fullPath = closestMatch
@@ -751,22 +776,37 @@ func (a *ApiConfig) StreamArchive(w http.ResponseWriter, r *http.Request) {
 			a.Logger.Error("error reading file or invalid path",
 				slog.String("component", "streamarchive"),
 				slog.String("error", fmt.Sprintf("%+v", err)))
-			respondWithError(w, 400, "Couldn't reach file or directory.\n", err, a.Logger)
+			respondWithError(w, 400, "Couldn't reach file or directory.", err, a.Logger)
 			return
 		}
 	}
 	fi, err = a.RootFileHandler.Stat(fullPath)
 	//fi, err = os.Stat(fullPath)
 	if fi != nil && fi.IsDir() {
-		respondWithError(w, 400, "Can't stream a directory.\n", err, a.Logger)
+		respondWithError(w, 400, "Can't stream a directory", err, a.Logger)
 		return
 	}
 	//file, err := os.Open(fullPath)
 	file, err := a.RootFileHandler.Open(fullPath)
+	if err != nil {
+		a.Logger.Error("error reading file or invalid path",
+			slog.String("component", "streamarchive"),
+			slog.String("error", fmt.Sprintf("%+v", err)))
+		respondWithError(w, 500, "Couldn't reach file or directory.", err, a.Logger)
+		return
+	}
 	w.Header().Set("Cache-Control", "no-cache")
+	fullPath, err = filepath.Abs(filepath.Join(a.RootFileHandler.Name(), fullPath))
+	if err != nil {
+		a.Logger.Error("error forming filepath within acceptable directory bounds",
+			slog.String("component", "streamarchive"),
+			slog.String("error", fmt.Sprintf("%+v", err)))
+		respondWithError(w, 500, "Couldn't reach file or directory.", err, a.Logger)
+		return
+	}
 	err, contentType := streamZipImages(fullPath, w, requestedPage, a.Logger)
 	if err != nil {
-		respondWithError(w, 500, "Error opening file.\n", err, a.Logger)
+		respondWithError(w, 500, "Error opening file.", err, a.Logger)
 		return
 	}
 	defer file.Close()

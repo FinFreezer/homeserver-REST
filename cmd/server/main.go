@@ -150,6 +150,7 @@ func main() {
 		IdleTimeout:       120 * time.Second,
 	}
 	//err = http.ListenAndServe(outgoingPort, handler)
+	defer newApiConf.RootFileHandler.Close()
 	err = serverOptions.ListenAndServe()
 	if err != nil {
 		programLogger.Error(fmt.Sprintf("server shutting down with error: %+v", err),
