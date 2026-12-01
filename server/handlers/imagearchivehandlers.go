@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/finfreezer/homeserver/cmd/server/functionality/utils"
+	"github.com/finfreezer/homeserver/server/utils"
 )
 
 // GET /api/streamarchive/{path...}

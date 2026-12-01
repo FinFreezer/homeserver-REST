@@ -8,9 +8,9 @@ import (
 	"os"
 	"time"
 
-	cfg "github.com/finfreezer/homeserver/cmd/server/functionality/configs"
-	pg "github.com/finfreezer/homeserver/cmd/server/functionality/handlers"
 	"github.com/finfreezer/homeserver/internal/auth"
+	cfg "github.com/finfreezer/homeserver/server/configs"
+	pg "github.com/finfreezer/homeserver/server/handlers"
 	"github.com/joho/godotenv"
 
 	//_ "github.com/lib/pq"

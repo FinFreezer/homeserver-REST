@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/finfreezer/homeserver/cmd/server/functionality/utils"
 	"github.com/finfreezer/homeserver/internal/database"
+	"github.com/finfreezer/homeserver/server/utils"
 	"github.com/google/uuid"
 )
 

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/finfreezer/homeserver/cmd/server/functionality/utils"
 	"github.com/finfreezer/homeserver/internal/auth"
+	"github.com/finfreezer/homeserver/server/utils"
 )
 
 const (

@@ -9,9 +9,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/finfreezer/homeserver/cmd/server/functionality/utils"
 	"github.com/finfreezer/homeserver/internal/auth"
 	"github.com/finfreezer/homeserver/internal/database"
+	"github.com/finfreezer/homeserver/server/utils"
 	"github.com/google/uuid"
 )
 
@@ -53,7 +53,7 @@ func (a *ApiConfig) VerifyAuth(w http.ResponseWriter, r *http.Request) {
 	}
 	if utils.VerifySession(user, session, a.Logger) {
 		a.Logger.Info(fmt.Sprintf("succesfully server a verification request for user %s", user.Name))
-		responseMsg := fmt.Sprintf("Succesfully logged in as %s.\n", user.Name)
+		responseMsg := fmt.Sprintf("Successully logged in as %s", user.Name)
 		utils.RespondWithJSON(w, http.StatusOK,
 			response{
 				Message:       responseMsg,
@@ -167,7 +167,7 @@ func (a *ApiConfig) RegisterRegularUser(w http.ResponseWriter, r *http.Request) 
 
 	a.Logger.Info(fmt.Sprintf("server a successful registration request for new user %s", dbUser.Name))
 	utils.RespondWithJSON(w, 200, response{
-		Message: fmt.Sprintf("Succesfully registered user %s.\n", dbUser.Name),
+		Message: fmt.Sprintf("Successully registered user %s", dbUser.Name),
 	}, a.Logger)
 }
 
@@ -216,7 +216,7 @@ func (a *ApiConfig) Login(w http.ResponseWriter, r *http.Request) {
 	sessionToken := auth.GenerateSessionToken()
 	tokenHash := auth.HashSessionToken(sessionToken)
 	auth.SetSessionCookie(w, sessionToken)
-	responseMsg := fmt.Sprintf("Succesfully logged in as %s.\n", dbUser.Name)
+	responseMsg := fmt.Sprintf("Successully logged in as %s", dbUser.Name)
 	updateParams := database.UpdateUserTokenParams{
 		AuthtokenHash: sql.NullString{String: tokenHash, Valid: true},
 		Name:          dbUser.Name,

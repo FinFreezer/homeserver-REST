@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/finfreezer/homeserver/cmd/server/functionality/utils"
+	"github.com/finfreezer/homeserver/server/utils"
 )
 
 type FileNode struct {
