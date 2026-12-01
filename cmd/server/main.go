@@ -8,7 +8,8 @@ import (
 	"os"
 	"time"
 
-	pg "github.com/finfreezer/homeserver/cmd/server/functionality"
+	cfg "github.com/finfreezer/homeserver/cmd/server/functionality/configs"
+	pg "github.com/finfreezer/homeserver/cmd/server/functionality/handlers"
 	"github.com/finfreezer/homeserver/internal/auth"
 	"github.com/joho/godotenv"
 
@@ -72,7 +73,7 @@ func main() {
 			programLogger.Error(fmt.Sprintf("password hash creation failed: %+v", err),
 				slog.String("component", "main"))
 		}
-		if ok := pg.AddAdmin(newApiConf.Database, args[1], pwHash, args[2], programLogger); !ok {
+		if ok := cfg.AddAdmin(newApiConf.Database, args[1], pwHash, args[2], programLogger); !ok {
 			programLogger.Error("error adding administrative account, exiting",
 				slog.String("component", "main"))
 			os.Exit(1)
@@ -89,7 +90,7 @@ func main() {
 			programLogger.Error(fmt.Sprintf("password hash creation failed: %+v", err),
 				slog.String("component", "main"))
 		}
-		if ok := pg.AddAdmin(newApiConf.Database, user, pwHash, pass, programLogger); !ok {
+		if ok := cfg.AddAdmin(newApiConf.Database, user, pwHash, pass, programLogger); !ok {
 			programLogger.Error("error adding administrative account, exiting",
 				slog.String("component", "main"))
 			os.Exit(1)

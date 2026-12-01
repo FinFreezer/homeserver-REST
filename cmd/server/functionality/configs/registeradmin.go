@@ -1,4 +1,4 @@
-package functionality
+package cfg
 
 import (
 	"context"

@@ -1,4 +1,4 @@
-package functionality
+package handlers
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"time"
 
 	cfg "github.com/finfreezer/homeserver/internal/config"
@@ -114,4 +115,17 @@ func OpenDatabase(programLogger *slog.Logger) (*ApiConfig, error) {
 		RootFileHandler: newRootHandler,
 	}
 	return &newApiConf, nil
+}
+
+func (a *ApiConfig) getRootPath(targetPath string) (string, error) {
+	projectPath, err := filepath.Abs(a.CurrentRoot)
+	if err != nil {
+		return "", err
+	}
+	targetPath, err = filepath.Abs(targetPath)
+	if err != nil {
+		return "", err
+	}
+	relPath, err := filepath.Rel(projectPath, targetPath)
+	return relPath, nil
 }

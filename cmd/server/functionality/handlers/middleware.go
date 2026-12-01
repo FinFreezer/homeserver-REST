@@ -1,4 +1,4 @@
-package functionality
+package handlers
 
 import (
 	"fmt"
@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/finfreezer/homeserver/cmd/server/functionality/utils"
 	"github.com/finfreezer/homeserver/internal/auth"
 )
 
@@ -44,12 +45,12 @@ func ApplyMiddleware(handler http.Handler, middlewareChain ...middleware) http.H
 func CheckClearance(next http.Handler, conf *ApiConfig) http.Handler {
 	return http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
-			token, err := GetSessionToken(r)
+			token, err := utils.GetSessionToken(r)
 			if err != nil {
 				conf.Logger.Error("error getting session token",
 					slog.String("component", "checkclearance"),
 					slog.String("error", fmt.Sprintf("%+v", err)))
-				respondWithError(w, 403, "No active session found.", err, conf.Logger)
+				utils.RespondWithError(w, 403, "No active session found.", err, conf.Logger)
 				return
 			}
 			session, err := conf.Database.GetSession(r.Context(), auth.HashSessionToken(token))
@@ -57,7 +58,7 @@ func CheckClearance(next http.Handler, conf *ApiConfig) http.Handler {
 				conf.Logger.Error("error finding matching active session",
 					slog.String("component", "checkclearance"),
 					slog.String("error", fmt.Sprintf("%+v", err)))
-				respondWithError(w, 403, "No active session found.", err, conf.Logger)
+				utils.RespondWithError(w, 403, "No active session found.", err, conf.Logger)
 				return
 			}
 			user, err := conf.Database.FindUserByID(r.Context(), session.UserID)
@@ -65,10 +66,10 @@ func CheckClearance(next http.Handler, conf *ApiConfig) http.Handler {
 				conf.Logger.Error("error finding user matching the session",
 					slog.String("component", "checkclearance"),
 					slog.String("error", fmt.Sprintf("%+v", err)))
-				respondWithError(w, 403, "No matching user found.", err, conf.Logger)
+				utils.RespondWithError(w, 403, "No matching user found.", err, conf.Logger)
 				return
 			}
-			if VerifySession(user, session, conf.Logger) && user.IsAdmin == 1 {
+			if utils.VerifySession(user, session, conf.Logger) && user.IsAdmin == 1 {
 				conf.Logger.Info("served admin request",
 					slog.String("user", fmt.Sprintf("%s", user.Name)))
 				next.ServeHTTP(w, r)
@@ -77,7 +78,7 @@ func CheckClearance(next http.Handler, conf *ApiConfig) http.Handler {
 			conf.Logger.Info("received a failed attempt at an admin action",
 				slog.String("name", fmt.Sprintf("%s", user.Name)),
 				slog.String("session-id-hash", fmt.Sprintf("%s", session.TokenHash)))
-			respondWithJSON(w, 403, "Missing permissions or invalid session.", conf.Logger)
+			utils.RespondWithJSON(w, 403, "Missing permissions or invalid session.", conf.Logger)
 		})
 }
 
@@ -144,7 +145,7 @@ func RateLimitRequests(logger *slog.Logger) middleware {
 				logger.Error("unable to parse host address from client",
 					slog.String("component", "ratelimitrequest"),
 					slog.String("error", fmt.Sprintf("%+v", err)))
-				respondWithError(w, 400, "Unable to verify connection.", err, logger)
+				utils.RespondWithError(w, 400, "Unable to verify connection.", err, logger)
 				return
 			}
 			if strings.Contains(r.URL.Path, "verify") || strings.Contains(r.URL.Path, "Entries") {
@@ -167,7 +168,7 @@ func RateLimitRequests(logger *slog.Logger) middleware {
 					limitSecondsStr := strconv.Itoa(limitSeconds)
 					w.Header().Add("Retry-After", limitSecondsStr)
 					msg := fmt.Sprintf("Too many requests. Try again in %s seconds.", limitSecondsStr)
-					respondWithJSON(w, 429, response{Message: msg}, logger)
+					utils.RespondWithJSON(w, 429, response{Message: msg}, logger)
 					return
 				}
 				next.ServeHTTP(w, r)
