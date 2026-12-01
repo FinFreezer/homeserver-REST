@@ -174,14 +174,14 @@ func (a *ApiConfig) MoveRootDirectory(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		dir := filepath.Dir(filepath.Clean(newRoot))
 		dirToFind := filepath.Base(newRoot)
-		a.Logger.Debug(fmt.Sprintf("finding optional matches for path %s.\n", dir),
+		a.Logger.Debug(fmt.Sprintf("finding optional matches for path %s", dir),
 			slog.String("component", "moverootdirectory"))
 		closestMatch, err := utils.FindClosestMatch(dir, dirToFind)
 		if err != nil {
 			utils.RespondWithError(w, 400, "Error finding new root.", err, a.Logger)
 			return
 		} else {
-			a.Logger.Debug(fmt.Sprintf("matched %s to %s.\n", dirToFind, closestMatch),
+			a.Logger.Debug(fmt.Sprintf("matched %s to %s", dirToFind, closestMatch),
 				slog.String("component", "moverootdirectory"))
 			newRoot = closestMatch
 		}

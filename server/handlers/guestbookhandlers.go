@@ -71,9 +71,9 @@ func (a *ApiConfig) DeleteGuestbookEntry(w http.ResponseWriter, r *http.Request)
 		utils.RespondWithError(w, 500, "Faulty message ID.", err, a.Logger)
 		return
 	}
-	a.Logger.Info(fmt.Sprintf("succesfully served a request to delete guestbook entry with id %s", params.EntryId))
+	a.Logger.Info(fmt.Sprintf("successfully served a request to delete guestbook entry with id %s", params.EntryId))
 	utils.RespondWithJSON(w, 200, response{
-		Message: fmt.Sprintf("Deleted message with ID %s succesfully.\n", foundMessage.ID),
+		Message: fmt.Sprintf("Deleted message with ID %s successfully", foundMessage.ID),
 	}, a.Logger)
 }
 
@@ -116,7 +116,7 @@ func (a *ApiConfig) GetGuestbookEntries(w http.ResponseWriter, r *http.Request) 
 			Content:   entry.Content,
 		})
 	}
-	a.Logger.Info("succesfully served a request to get guestbook data")
+	a.Logger.Info("successfully served a request to get guestbook data")
 	utils.RespondWithJSON(w, 200, response{
 		Entries: ResponseEntries,
 		Message: "Data successfully fetched.",
@@ -168,7 +168,7 @@ func (a *ApiConfig) AddGuestbookEntry(w http.ResponseWriter, r *http.Request) {
 		utils.RespondWithError(w, 500, "Error creating new guestbook entry to database.", err, a.Logger)
 		return
 	}
-	a.Logger.Info(fmt.Sprintf("succesfully served a request to create a new guestbook entry for ID %s", params.EntryId))
+	a.Logger.Info(fmt.Sprintf("successfully served a request to create a new guestbook entry for ID %s", params.EntryId))
 	utils.RespondWithJSON(w, 200, response{
 		Message: "Guestbook entry added successfully.",
 	}, a.Logger)

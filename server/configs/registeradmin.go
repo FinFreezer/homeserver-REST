@@ -75,7 +75,7 @@ func addGuest(db *database.Queries, logger *slog.Logger) {
 			slog.String("component", "addguest"),
 			slog.String("error", fmt.Sprintf("%+v", err)))
 	} else {
-		logger.Info(fmt.Sprintf("added guest dev: %s\n", gstUsr.Name),
+		logger.Info(fmt.Sprintf("added guest dev: %s", gstUsr.Name),
 			slog.String("component", "addguest"))
 	}
 }
@@ -103,7 +103,7 @@ func addHacker(db *database.Queries, logger *slog.Logger) {
 			slog.String("component", "addhacker"),
 			slog.String("error", fmt.Sprintf("%+v", err)))
 	} else {
-		logger.Info(fmt.Sprintf("added hacker: %s\n", gstUsr.Name),
+		logger.Info(fmt.Sprintf("added hacker: %s", gstUsr.Name),
 			slog.String("component", "addhacker"))
 	}
 }

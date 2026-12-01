@@ -31,7 +31,7 @@ func (a *ApiConfig) StreamArchive(w http.ResponseWriter, r *http.Request) {
 	} else {
 		fullPath = filepath.Join(a.CurrentRoot, r.PathValue("path"))
 	}
-	a.Logger.Debug(fmt.Sprintf("received a request to stream image archive at %s.\n", fullPath),
+	a.Logger.Debug(fmt.Sprintf("received a request to stream image archive at %s", fullPath),
 		slog.String("component", "streamarchive"))
 	//fi, err := os.Stat(fullPath)
 	fullPath, err = a.getRootPath(fullPath)
@@ -54,7 +54,7 @@ func (a *ApiConfig) StreamArchive(w http.ResponseWriter, r *http.Request) {
 				slog.String("component", "streamarchive"))
 			fileToMatch := filepath.Base(fullPath)
 			closestMatch, err := utils.FindClosestMatch(dir, fileToMatch)
-			a.Logger.Debug(fmt.Sprintf("matched %s to %s.\n", fileToMatch, closestMatch),
+			a.Logger.Debug(fmt.Sprintf("matched %s to %s", fileToMatch, closestMatch),
 				slog.String("component", "streamarchive"))
 			if err != nil {
 				a.Logger.Error("error finding matching files",

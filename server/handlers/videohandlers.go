@@ -54,7 +54,7 @@ func (a *ApiConfig) StreamVideo(w http.ResponseWriter, r *http.Request) {
 				a.Logger.Error("error finding match",
 					slog.String("component", "streamvideo"),
 					slog.String("error", fmt.Sprintf("%+v", err)))
-				utils.RespondWithError(w, 400, "Couldn't reach file or directory.\n", err, a.Logger)
+				utils.RespondWithError(w, 400, "Couldn't reach file or directory", err, a.Logger)
 				return
 			}
 			fullPath = closestMatch
@@ -62,14 +62,14 @@ func (a *ApiConfig) StreamVideo(w http.ResponseWriter, r *http.Request) {
 			a.Logger.Error("error reading path or invalid target",
 				slog.String("component", "streamvideo"),
 				slog.String("error", fmt.Sprintf("%+v", err)))
-			utils.RespondWithError(w, 400, "Couldn't reach file or directory.\n", err, a.Logger)
+			utils.RespondWithError(w, 400, "Couldn't reach file or directory", err, a.Logger)
 			return
 		}
 	}
 	//fi, err = os.Stat(fullPath)
 	fi, err = a.RootFileHandler.Stat(fullPath)
 	if fi != nil && fi.IsDir() {
-		utils.RespondWithError(w, 400, "Can't stream a directory.\n", err, a.Logger)
+		utils.RespondWithError(w, 400, "Can't stream a directory", err, a.Logger)
 		return
 	}
 	if sendPlaylist := r.URL.Query().Get("playlist"); sendPlaylist == "only" {
@@ -86,7 +86,7 @@ func (a *ApiConfig) StreamVideo(w http.ResponseWriter, r *http.Request) {
 	//file, err := os.Open(fullPath)
 	file, err := a.RootFileHandler.Open(fullPath)
 	if err != nil {
-		utils.RespondWithError(w, 500, "Error opening file.\n", err, a.Logger)
+		utils.RespondWithError(w, 500, "Error opening file", err, a.Logger)
 		return
 	}
 	defer file.Close()
@@ -379,11 +379,11 @@ func servePlaylist(w http.ResponseWriter, fullPath, currentRoot string, logger *
 		logger.Error("error reading path",
 			slog.String("component", "serveplaylist"),
 			slog.String("error", fmt.Sprintf("%+v", err)))
-		utils.RespondWithError(w, 400, "Couldn't reach target.\n", err, logger)
+		utils.RespondWithError(w, 400, "Couldn't reach target", err, logger)
 		return
 	}
 	if fi.IsDir() {
-		utils.RespondWithError(w, 400, "Can't stream a directory.\n", err, logger)
+		utils.RespondWithError(w, 400, "Can't stream a directory", err, logger)
 		return
 	}
 	if playlist := createDefaultPlaylist(fullPath, currentRoot, logger, rootFileHandler); playlist != nil {

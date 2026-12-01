@@ -94,7 +94,7 @@ func BlockCSRF(expectedOrigin string, logger *slog.Logger) middleware {
 				return
 			}
 			origin := request.Header.Get("Origin")
-			logger.Debug(fmt.Sprintf("Serving request from Origin %s. Expecting origin %s\n", origin, expectedOrigin))
+			logger.Debug(fmt.Sprintf("Serving request from Origin %s. Expecting origin %s", origin, expectedOrigin))
 			var referer string
 			if origin == "" {
 				referer = request.Header.Get("Referer")
